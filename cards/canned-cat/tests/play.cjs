@@ -37,6 +37,8 @@ async function test(){
       }
       await touch('touchMove',x+rect.width*.46,y-rect.width*1.42)
       await touch('touchEnd')
+      // Keep the next tap separate from the upward swipe even with reduced motion.
+      await p.waitForTimeout(450)
       await visible('#result:not(.jumping)')
     }
     const open=async s=>{await tap(s);await visible('#ring');await pull()}
@@ -90,6 +92,7 @@ async function test(){
       assert.ok(repeats<=2)
       prev=count;draws++
       await tap('#again')
+      await visible('#home')
     }
     assert.equal(prev,9)
     await tap('#book')

@@ -67,13 +67,19 @@ async function test(){
         await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:tx,y:ty,id:1}]})
       }
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+      // The overlay can already be blue while pointerup is still queued.
+      await p.waitForFunction(()=>!drag && books[id].past.at(-1)?.pts?.length>2, null, {timeout:3000})
     }
     const leaf=await pixel(307,310)
     await stroke(307,374,305)
     const blue=await pixel(307,357)
     assert(blue[2]>blue[0]+60);sameColor(await pixel(307,310),leaf)
     const painted=await checksum()
-    await click('[data-tool=rub]');await tap(307,374);sameColor(await pixel(307,374),blank)
+    await click('[data-tool=rub]')
+    await p.locator('[data-tool=rub][aria-pressed=true]').waitFor({timeout:3000})
+    await tap(307,374)
+    await p.waitForFunction(()=>!drag && books[id].past.at(-1)?.color==='#ffffff', null, {timeout:3000})
+    sameColor(await pixel(307,374),blank)
     await click('#undoBtn');assert.ok(await checksum()===painted);sameColor(await pixel(307,357),blue)
     await click('#next');await click('#prev');assert.ok(await checksum()===painted);sameColor(await pixel(307,357),blue)
     await p.reload();assert.ok(await checksum()===painted);sameColor(await pixel(307,357),blue)

@@ -58,6 +58,35 @@ const art = (() => {
     <g transform="translate(86 59) scale(1.72)" color="#804829">${iconPaths.paw}</g>
     <path stroke="#fff7d4" stroke-width="4" d="M30 76l9 9 7-8m-15 9 8 9 7-9M175 77l8 8 8-9m-16 10 8 9 8-9"/>`
   ]
+  // Fruit, seafood and dessert tins get their own printed wrappers.
+  const specials=[
+    ['#ff8879','#ffddd3','#fff5d9',
+     '<path fill="#fd4f58" d="M110 63C63 43 83 104 110 109Q141 97 137 74Q134 55 110 63Z"/><path fill="#74b553" d="M109 61 93 54 99 64 89 71 104 69 110 77 116 69 131 70 122 63 128 54 114 61 109 53Z"/><path d="M100 78v1m19-1v1m-9 6v1m-9 4v1m16 2v1" stroke="#fff7c3"/>'],
+    ['#7852ab','#bc91e6','#412f6c',
+     '<path fill="#ffdf66" d="m110 52 10 18 22 4-16 15 2 20-18-10-19 10 3-21-16-14 22-4Z"/><path stroke="#fff7b5" d="m91 77 11-2 6-10"/>'],
+    ['#ffb639','#ffea91','#fffbdd',
+     '<path fill="#ffdb42" d="M87 86C82 67 102 55 123 62Q147 64 132 91Q122 108 104 102L89 105Z"/><path d="M124 65Q126 46 145 52Q143 70 124 65" fill="#60b36a"/><path d="M95 81q0-9 11-11" stroke="#fffdec" stroke-width="5"/>'],
+    ['#45b8d5','#acecf3','#fff5d5',
+     '<path fill="white" d="M96 60H122V70Q132 76 132 86V105H88V85Q88 77 96 70Z"/><rect x="92" y="55" width="35" height="10" rx="4" fill="#ff6861"/><path d="M92 84Q110 76 128 84V99Q110 104 92 99Z" stroke="none" fill="#48a4db"/><path d="m110 98-7-6q-2-9 7-5 9-4 7 5Z" stroke="none" fill="#fff"/>'],
+    ['#e05a48','#ffa365','#22466c',
+     '<path fill="#ff986e" d="M93 100Q63 57 114 56C154 54 149 105 113 99Q95 90 113 84Q126 83 119 75T96 94L105 108 86 104 76 94Z"/><path stroke="#ffefd8" d="M91 68l7 6m9-13 1 8m17-7-4 9"/><circle fill="#422523" r="3" cx="132" cy="83"/>'],
+    ['#479677','#aadf9b','#fff6d7',
+     '<ellipse cx="110" cy="101" rx="37" ry="7" fill="white"/><path fill="#ffce4c" d="M78 97 88 69Q110 56 132 69L141 97Q114 110 78 97Z"/><path fill="#ae6436" d="m84 79 4-10q21-13 44 0l4 12q-13-8-16 1t-14 0-22-3Z"/><circle cx="108" cy="62" r="8" fill="#ff5b5c"/>']
+  ]
+  specials.forEach(([base,stripe,badge,drawing],i)=>{
+    const texture=[
+      '<path d="M22 52l34 64M48 55l33 63M146 55l30 58M172 50l28 56" stroke-width="10"/>',
+      '<path d="M25 74h23m-12-12v24m134 3h23m-12-12v24M49 98h2m108-31h2" stroke-width="7"/>',
+      '<path d="M17 65q23 10 52 9m82-1q26 0 53-10M17 89q23 10 52 9m82 0q26 0 53-10" stroke-width="9"/>',
+      '<path d="M28 50v57M52 57v57m116-57v57m23-64v57M18 71l49 9m87 0 49-9M18 95l49 9m87 0 49-9" stroke-width="10"/>',
+      '<path d="M18 68h48m87 0h50M18 95h48m87 0h50" stroke-width="8"/>',
+      '<path d="M24 65h1m18 16h1m12-16h1m-30 33h1m30 3h1m104-33h1m25-6h1m-14 19h1m-16 18h1m27-4h1" stroke-width="11"/>'
+    ][i]
+    labels.push(`<path fill="${base}" d="M9 34Q108 60 211 34V111Q110 135 9 111Z"/>
+      <g stroke="${stripe}">${texture}</g>
+      <ellipse cx="110" cy="80" rx="52" ry="36" fill="${badge}" stroke="${ink}" stroke-width="3.4"/>
+      <g stroke="${ink}" stroke-width="3.6">${drawing}</g>`)
+  })
   function tin(kind,closed){
     const base=svg('0 0 220 136',`
     <path fill="#f5cb77" stroke="${ink}" stroke-width="5" d="M6 28 11 107Q0 115 21 120C66 135 155 135 200 120Q219 115 209 107L214 28Z"/>
@@ -85,7 +114,7 @@ const art = (() => {
   function kitten(id,kind,closed=false){
     return `<span class="model">${tin(kind,closed)}<span class="peek"><span class="pet">${cat(id)}</span></span></span>`
   }
-  return {icon,cat,kitten,tin,logo}
+  return {icon,cat,kitten,tin,logo,cuts}
 })()
 
 // Tiny enamel pins for the three-knock surprise.

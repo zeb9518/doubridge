@@ -13,9 +13,12 @@
   </header>
   <section id="home" aria-label="罐头猫">
     <div id="brand"><h1 aria-label="罐头猫"></h1><div class="en">CANNED CATS</div></div>
-    <div id="family"></div>
     <div id="hint">挑一罐，看看是谁？</div>
-    <div id="cans"></div>
+    <div id="shop">
+      <div class="awning" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="cans"></div>
+      <div class="shelves" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
     <button id="random" class="primary"></button>
   </section>
   <section id="sealed" hidden aria-label="手动开罐">
@@ -71,19 +74,29 @@
       <div class="rays"></div>
       <button id="pet"></button>
     </div>
-    <div id="reaction"><div id="speech"></div><div id="affection"></div></div>
+    <div id="reaction"><div id="speech"></div></div>
+    <div id="toys" aria-label="陪猫咪玩">
+      <div id="affection" aria-hidden="true"></div>
+      <button id="stroke" aria-label="摸摸头"></button>
+      <button id="feed" aria-label="喂小鱼干"></button>
+      <button id="wand" aria-label="挥动逗猫棒"></button>
+    </div>
     <button id="again" class="primary"></button>
   </section>
   <section id="album" hidden>
-    <h2>猫咪图鉴</h2>
-    <p id="progress"></p>
+    <div id="albumTitle"><h2>猫咪图鉴</h2><p id="progress"></p></div>
     <div id="collection"></div>
-    <button id="more" class="primary">去开罐</button>
+    <div id="albumFooter"><p id="albumTip"></p><button id="more" class="primary">去开罐</button></div>
   </section>
+  <div id="playLayer" aria-hidden="true"></div>
   <div id="effects" aria-hidden="true"></div>
   <div id="live" role="status"></div>
 </main>
 <script src="art.js"></script>
 <script src="app.js"></script>
 <script src="pull.js"></script>
+<script src="face.js"></script>
+<script src="toys.js"></script>
+<script src="idle.js"></script>
+<script src="gallery.js"></script>
 </html>

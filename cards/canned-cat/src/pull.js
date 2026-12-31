@@ -12,7 +12,7 @@ const clues=[
   ['叮！罐头里有星光。','好像有颗紫色的小星星！']
 ]
 const sealed=$('sealed'),ring=$('ring')
-const batch=[null,null,null]
+const batch=Array(flavors.length).fill(null)
 let pending,drag=null,progress=0,recoil=0,rattle=null
 let keyFrame=0,knockSound=0
 const clamp=n=>Math.max(0,Math.min(1,n))
@@ -196,6 +196,7 @@ function releaseCat(duration){
     $('pet').disabled=$('again').disabled=true
     const model=$('pet').querySelector('.model')
     const pos=model.getBoundingClientRect()
+    model.style.setProperty('--size',rect.width/pos.width)
     model.style.setProperty('--drop',rect.y+rect.height/2-pos.y-pos.height/2+'px')
     model.style.setProperty('--jump',fast?'-24%':'-9%')
     model.style.setProperty('--tilt',(id%2?1:-1)*(fast?11:5)+'deg')

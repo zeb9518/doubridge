@@ -75,6 +75,8 @@ async function test(){
     const blue=await pixel(307,357)
     assert(blue[2]>blue[0]+60);sameColor(await pixel(307,310),leaf)
     const painted=await checksum()
+    // Separate the drag from the next tap so Chromium does not treat it as stopping a fling.
+    await p.waitForTimeout(450)
     await click('[data-tool=rub]')
     await p.locator('[data-tool=rub][aria-pressed=true]').waitFor({timeout:3000})
     await tap(307,374)

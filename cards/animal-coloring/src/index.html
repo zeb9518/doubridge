@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小动物涂色铺</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="paw" viewBox="0 0 40 40" fill="currentColor" stroke="none">
+<ellipse cx="6" cy="17" rx="4.3" ry="6" transform="rotate(-23 6 17)"/><ellipse cx="15" cy="10" rx="4.3" ry="6.4" transform="rotate(-8 15 10)"/><ellipse cx="25" cy="10" rx="4.4" ry="6.1" transform="rotate(8 25 10)"/><ellipse cx="34" cy="17" rx="4.1" ry="6.1" transform="rotate(25 34 17)"/><path d="M8 28Q20 6 32 28Q37 40 22 35Q20 34 17 35Q3 39 8 28"/>
+</symbol>
+<symbol id="dog" viewBox="0 0 76 70">
+<g stroke="#231f1b" stroke-width="3.7" stroke-linejoin="round" stroke-linecap="round">
+<path fill="#fffdf6" d="M14 33Q14 12 42 15Q65 17 63 38Q71 64 37 63Q6 63 14 33Z"/>
+<path fill="#855037" d="M18 24C9 18 -4 43 6 46Q13 48 18 37Q27 28 18 24 M57 23C67 16 79 46 69 46Q62 47 57 36Q49 25 57 23"/>
+<path d="M32 50Q31 62 39 59Q44 59 43 50Z" fill="#ff8480" stroke-width="2.6"/>
+<path d="M24 22Q17 12 33 8L33 4Q36 2 39 5L39 8Q53 10 51 17Q36 17 24 22Z" fill="#ff6b63" stroke-width="3"/>
+</g>
+<g fill="#201c18"><circle cx="32" cy="35" r="2.2"/><circle cx="44" cy="35" r="2.2"/><ellipse cx="38" cy="45" rx="13" ry="6.8"/></g>
+<path stroke="#ffb6a4" stroke-width="6" stroke-linecap="round" d="M20 45h2M54 45h2"/>
+</symbol>
+<symbol id="fill" viewBox="0 0 44 44">
+<path fill="#fff" d="M5 23L23 5l15 16-17 17Q18 40 16 37L5 26Z"/>
+<path fill="#ff8075" d="M6 22h30L21 38Q18 40 15 36L6 26Z"/>
+<path d="M5 23L23 5l15 16-17 17Q18 40 16 37L5 26Z M19 18C12 17 4 4 10 3Q14 2 18 8"/>
+<circle cx="20" cy="18" r="2" fill="#26221e"/>
+<path fill="#ff766b" d="M38 27Q28 40 38 40Q46 40 38 27Z"/>
+</symbol>
+<symbol id="wax" viewBox="0 0 44 44">
+<path fill="#ff7862" d="M4 40L9 25 30 4Q32 2 38 8Q42 12 40 14L19 35Z"/>
+<path fill="#fff0bd" d="M12 22L26 8L36 18L22 32Z"/><path d="M9 25L19 35 M16 18l10 10 M6 34l4 4"/>
+</symbol>
+<symbol id="rub" viewBox="0 0 44 44">
+<path fill="#ffa5b1" d="M5 27L24 6Q27 3 30 6L40 15Q42 17 39 21L22 39H14L5 31Q3 29 5 27Z"/>
+<path fill="#99d4ef" d="M11 20L22 8 38 23 27 34Z"/><path stroke="#fff" d="M17 21l6 -6"/><path d="M31 39h8"/>
+</symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="7.5" height="7.5" rx="2.2"/><rect x="14" y="2.5" width="7.5" height="7.5" rx="2.2"/><rect x="2.5" y="14" width="7.5" height="7.5" rx="2.2"/><rect x="14" y="14" width="7.5" height="7.5" rx="2.2"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M2 20Q2 8 13 7V2L23 11L13 19V14Q7 14 2 20Z"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M4 10H14C23 10 22 21 14 21H9M9 4L3 10L9 15"/></symbol>
+<symbol id="bin" viewBox="0 0 24 24"><path d="M3 6H21M9 6V3H15V6M5 7L6 20Q6 22 9 22H15Q18 22 18 20L19 7 M10 11v6 M14 11v6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M15 5L8 12L15 19" stroke-width="3.2"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19 M5 19L19 5"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 2V16 M6 10L12 16L18 10 M3 16V21H21V16"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M4 12L10 18L21 5" stroke-width="3.8"/></symbol>
+</defs></svg>
+<main>
+<header>
+<h1><svg><use href="#dog"/></svg><span>小动物涂色铺</span></h1>
+<button class="raised" id="choose"><svg><use href="#grid"/></svg>换线稿</button>
+<button class="raised primary" id="done"><svg><use href="#share"/></svg>完成分享</button>
+</header>
+<section class="book" aria-label="涂色画本">
+<div id="rings" aria-hidden="true"></div>
+<div class="paper">
+<div class="tools">
+<button data-tool="fill" aria-pressed="true"><svg><use href="#fill"/></svg>填色</button>
+<button data-tool="wax" aria-pressed="false"><svg><use href="#wax"/></svg>蜡笔</button>
+<button data-tool="rub" aria-pressed="false"><svg><use href="#rub"/></svg>橡皮</button>
+</div>
+<div class="sizes" hidden></div>
+<div id="actions">
+<button id="undoBtn" title="撤销" aria-label="撤销"><svg><use href="#undo"/></svg></button>
+<button id="redoBtn" title="重做" aria-label="重做"><svg class="flip"><use href="#undo"/></svg></button>
+<button id="clearBtn" title="重画本张" aria-label="重画本张"><svg><use href="#bin"/></svg></button>
+</div>
+<div class="stage"><canvas id="page" width="1200" height="1020" aria-label="先选颜色，再点击线稿填色。选蜡笔可以在轮廓里涂鸦"></canvas><div id="cursor" hidden></div></div>
+<button id="reference" aria-label="放大配色参考"><canvas width="360" height="306" id="sample"></canvas><span>配色参考</span></button>
+<nav aria-label="翻页">
+<button id="prev" aria-label="上一张"><svg><use href="#arrow"/></svg></button>
+<b id="title"></b><span id="count"></span>
+<button id="next" aria-label="下一张"><svg class="flip"><use href="#arrow"/></svg></button>
+</nav>
+</div>
+</section>
+<section id="palette" aria-label="蜡笔颜色"></section>
+</main>
+<dialog id="popup">
+<button id="closeBtn" aria-label="关闭"><svg><use href="#close"/></svg></button>
+<h2></h2><div id="panel"></div>
+</dialog>
+<div id="message" role="status"></div>
+<script src="art.js"></script>
+<script src="paint.js"></script>
+<script src="app.js"></script>
+</body></html>

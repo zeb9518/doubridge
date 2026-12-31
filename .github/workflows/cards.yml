@@ -1,0 +1,28 @@
+name: Card workspace
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  local-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check structure and concurrent creation
+        run: |
+          node tools/cards.mjs check
+          node --test tools/*.test.mjs
+      - name: Install dependencies per project
+        run: node tools/cards.mjs setup
+      - name: Build and test all projects locally
+        run: |
+          node tools/cards.mjs test
+          git diff --exit-code -- cards

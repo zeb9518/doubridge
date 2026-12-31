@@ -1,0 +1,122 @@
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const url=pathToFileURL(__dirname+'/../index.html').href
+async function test(){
+  const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{})
+  try{
+    const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:2})
+    const errors=[]
+    p.on('pageerror',e=>errors.push(e.message))
+    p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
+    await p.goto(url)
+    fs.mkdirSync(__dirname+'/../.artifacts/screenshots',{recursive:true})
+    const snap=async name=>p.screenshot({path:__dirname+'/../.artifacts/screenshots/'+name+'.png'})
+    const tap=s=>p.locator(s).first().tap({timeout:3000})
+    const text=s=>p.locator(s).textContent()
+    const visible=s=>p.locator(s).waitFor({state:'visible',timeout:3000})
+    const session=await p.context().newCDPSession(p)
+    const touch=(type,x,y)=>session.send('Input.dispatchTouchEvent',{type,
+      touchPoints:type==='touchEnd'||type==='touchCancel'?[]:[{x,y}]})
+    async function pull(partial=false){
+      const rect=await p.locator('#ring').boundingBox()
+      const x=rect.x+rect.width/2,y=rect.y+rect.height/2
+      await touch('touchStart',x,y)
+      await touch('touchMove',x+rect.width*.15,y-rect.width*.78)
+      if(partial){
+        assert.equal(await text('#book span'),'0/9')
+        assert.ok(await p.locator('#eyes').evaluate(el=>Number(el.style.opacity)>.7))
+        await snap('掀开一半')
+        await touch('touchEnd')
+        await p.waitForTimeout(410)
+        assert.equal(await p.locator('#eyes').evaluate(el=>el.style.opacity),'0')
+        assert.equal(await text('#book span'),'0/9')
+        await visible('#sealed')
+        return
+      }
+      await touch('touchMove',x+rect.width*.46,y-rect.width*1.42)
+      await touch('touchEnd')
+      await visible('#result:not(.jumping)')
+    }
+    const open=async s=>{await tap(s);await visible('#ring');await pull()}
+    await p.waitForTimeout(300)
+    await snap('挑罐头')
+    await tap('.buddy')
+    await tap('.choice')
+    await p.waitForTimeout(720)
+    await visible('#sealed')
+    await snap('拉环')
+    await tap('#ring')
+    await tap('#knock')
+    const clue=await text('#clue')
+    await tap('#book')
+    await tap('#back')
+    assert.equal(await text('#clue'),clue)
+    await tap('#knock')
+    await tap('#knock')
+    assert.equal(await p.locator('#beats .lit').count(),3)
+    await p.waitForTimeout(440)
+    await pull(true)
+    await pull()
+    assert.equal(await p.locator('#pet .pin').count(),1)
+    await tap('#pet')
+    await p.waitForTimeout(355)
+    await snap('摸摸猫')
+    await tap('#pet')
+    assert.equal(await p.locator('#affection .lit').count(),2)
+    const name=await text('#identity h2')
+    await tap('#book')
+    assert.equal(await p.locator('.slot:enabled').count(),1)
+    await tap('.slot:enabled')
+    assert.equal(await text('#identity h2'),name)
+    await tap('#again')
+    await tap('#back')
+    assert.equal(await p.locator('#affection .lit').count(),2)
+    assert.equal(await text('#identity h2'),name)
+    await tap('#sound')
+    await p.reload()
+    assert.equal(await text('#book span'),'1/9')
+    assert.equal(await p.getAttribute('#sound','aria-pressed'),'false')
+    await p.emulateMedia({reducedMotion:'reduce'})
+    await tap('#book')
+    assert.equal(await p.locator('.slot .pin').count(),1)
+    await tap('#back')
+    let prev=1,repeats=0,draws=1
+    while(prev<9&&draws<25){
+      await open(['#random','.choice:nth-child(2)','.choice:nth-child(3)'][draws%3])
+      const count=Number((await text('#book span'))[0])
+      repeats=count===prev?repeats+1:0
+      assert.ok(repeats<=2)
+      prev=count;draws++
+      await tap('#again')
+    }
+    assert.equal(prev,9)
+    await tap('#book')
+    await snap('全员图鉴')
+    await tap('.slot:last-child')
+    assert.match(await text('#tag'),/隐藏款/)
+    await tap('#back')
+    for(const [width,height] of [[320,568],[375,667],[412,915],[360,800],[1280,800]]){
+      await p.setViewportSize({width,height})
+      await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
+      for(const button of ['#more','.slot:last-child','#book','#random','.choice:nth-child(3)','#again','#speech']){
+        if(button==='#book')await tap('#more')
+        if(button==='#again')await open('#random')
+        const r=await p.locator(button).boundingBox()
+        assert.ok(r&&r.x>=0&&r.y>=0&&r.x+r.width<=width&&r.y+r.height<=height,button+JSON.stringify(r))
+      }
+      await tap('#again');await tap('#book')
+    }
+    await p.reload()
+    assert.equal(await text('#book span'),'9/9')
+    await tap('#random')
+    await p.locator('#ring').focus()
+    await p.keyboard.down('Space')
+    await visible('#result:not(.jumping)')
+    await p.keyboard.up('Space')
+    assert.deepEqual(errors,[])
+    console.log('All nine collected in '+draws+' draws. Touch, navigation, layout, mute, save and reload passed.')
+  }finally{await b.close()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

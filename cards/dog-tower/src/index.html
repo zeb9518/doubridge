@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>汪汪盖楼</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#ffefce}
+body{display:grid;place-items:center;background-image:radial-gradient(#e8d4aa 1.2px,transparent 1.3px);background-size:18px 18px}
+canvas{display:block;touch-action:none;user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 0 0 3px #251d19,0 14px 45px #68472424}
+@media(min-width:650px){canvas{border-radius:24px}}
+</style>
+</head>
+<body>
+<canvas aria-label="汪汪盖楼。点击开始盖楼，瞄准绿色区域，点击屏幕或按空格放下楼层，连续三次完美对齐可补一颗心。风会吹偏楼层，箭头指示落点。小鸟飞过时吊钩会短暂加速。"></canvas>
+<script src="art.js"></script>
+<script src="play.js"></script>
+<script>
+const canvas=document.querySelector('canvas'),c=canvas.getContext('2d')
+let ac,settings={}
+try{settings=JSON.parse(localStorage.getItem('wangwang-v1'))||{}}catch{}
+function unlock(){
+  if(!ac&&window.AudioContext)ac=new AudioContext()
+  if(ac&&ac.state==='suspended')ac.resume()
+}
+function sound(name){
+  if(!ac)return
+  const [start,end,len]={release:[510,200,.11],hit:[155,51,.14],perfect:[620,1130,.18],start:[300,550,.15],miss:[270,62,.33],end:[180,75,.5]}[name]
+  const now=ac.currentTime,o=ac.createOscillator(),gain=ac.createGain()
+  o.frequency.setValueAtTime(start,now);o.frequency.exponentialRampToValueAtTime(end,now+len)
+  gain.gain.setValueAtTime(.001,now);gain.gain.linearRampToValueAtTime(.13,now+.009)
+  gain.gain.exponentialRampToValueAtTime(.001,now+len)
+  o.connect(gain).connect(ac.destination);o.start(now);o.stop(now+len)
+}
+const game=dogTower(c,{
+  best:Number(settings.best)||0,soundOn:settings.soundOn!==false,sound,
+  save(best,soundOn){try{localStorage.setItem('wangwang-v1',JSON.stringify({best,soundOn}))}catch{}}
+})
+function resize(){
+  const margin=innerWidth>=650?42:0,h=innerHeight-margin
+  const width=Math.min(innerWidth,h*390/686,520)
+  const height=Math.min(h,width*2.34),dpr=Math.min(3,devicePixelRatio||1)
+  canvas.style.width=width+'px';canvas.style.height=height+'px'
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)
+  c.setTransform(canvas.width/390,0,0,canvas.width/390,0,0)
+  game.resize(390*height/width);game.draw()
+}
+window.addEventListener('resize',resize);resize()
+canvas.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.button!==0)return
+  unlock()
+  const r=canvas.getBoundingClientRect(),k=390/r.width
+  game.action((e.clientX-r.left)*k,(e.clientY-r.top)*k)
+})
+window.addEventListener('keydown',e=>{
+  if(e.repeat)return
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();unlock();game.action()}
+  if(e.code==='Escape')game.action(299,42)
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)game.pause()})
+let last=0
+function frame(now){
+  game.tick(Math.min(.04,(now-last)/1000));last=now
+  game.draw();requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+</body>
+</html>

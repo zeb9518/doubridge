@@ -1,0 +1,16 @@
+{
+  "name": "canned-cat",
+  "private": true,
+  "card": {
+    "title": "罐头猫",
+    "target": "web"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/play.cjs",
+    "browser": "playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

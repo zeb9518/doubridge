@@ -1,0 +1,16 @@
+{
+  "name": "angry-frog",
+  "private": true,
+  "card": {
+    "title": "生气蛙蛙",
+    "target": "web"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/play.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "gifenc": "1.0.3"
+  }
+}

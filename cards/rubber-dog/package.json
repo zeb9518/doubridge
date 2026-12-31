@@ -1,0 +1,16 @@
+{
+  "name": "rubber-dog",
+  "private": true,
+  "card": {
+    "title": "橡皮狗",
+    "target": "web"
+  },
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node tests/toy.cjs && node tests/play.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "gifenc": "1.0.3"
+  }
+}

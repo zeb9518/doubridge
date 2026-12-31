@@ -1,0 +1,4 @@
+interface:
+  display_name: "兴趣卡项目管理"
+  short_description: "独立创建和维护抖音兴趣卡，检查跨会话文件归属及验收结果"
+  default_prompt: "使用 $doubridge-card 在当前仓库创建或维护一张独立兴趣卡，并按项目阶段验证。"

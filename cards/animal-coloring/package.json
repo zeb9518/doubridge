@@ -1,0 +1,16 @@
+{
+  "name": "animal-coloring",
+  "private": true,
+  "card": {
+    "title": "小动物涂色铺",
+    "target": "web"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/play.cjs",
+    "browser": "playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
